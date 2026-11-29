@@ -1,97 +1,84 @@
-# F1 Race Strategy Simulator
+# PacePredict — F1 Race Strategy Simulator
 
-A Python project that uses real Formula 1 lap data to train a predictive model, simulate pit strategies, and compare the best strategy against a team's real race decision.
+PacePredict is a group project that uses Formula 1 lap data to train lap-time models, simulate pit-stop strategies, and compare the model's recommended strategy with a team's real race decision. It includes a data and model pipeline, backtesting reports, and an interactive Streamlit app.
 
-This project is designed for reproducible research and practical strategy analysis. It combines data preparation, model training, strategy search, backtesting, and an interactive Streamlit app in a single workflow.
+## What it does
 
-## Project overview
+1. Downloads race lap data with FastF1 and prepares the datasets.
+2. Builds driver pace baselines and lap-level model features.
+3. Trains and compares candidate models for predicting lap-time changes.
+4. Searches valid one-stop and two-stop strategies using the trained model.
+5. Backtests recommendations against races held out by season.
+6. Lets you explore the simulator and its results in a Streamlit interface.
 
-The workflow is:
-
-1. Download and clean real race laps from FastF1.
-2. Create a driver baseline pace and compute lap-to-lap performance deltas.
-3. Train and compare candidate lap-time models.
-4. Search valid pit-stop strategies.
-5. Simulate race-time outcomes and compare them with real races.
-6. Explore strategy trade-offs through the interactive app.
-
-The project is organized so that reusable Python modules live in a dedicated package, while the numbered scripts remain the runnable entry points.
-
-## Repository structure
+## Project layout
 
 ```text
 .
-├── 01_download_data.py
-├── 02_build_dataset.py
-├── 03_train_models.py
-├── 04_backtest.py
-├── 05_app.py
-├── f1sim/
-│   ├── __init__.py
-│   ├── common.py
-│   ├── fetch_circuits.py
-│   ├── plot_style.py
-│   ├── race_animation.py
-│   └── strategy.py
+├── 01_download_data.py       # Download raw race data
+├── 02_build_dataset.py       # Clean data and build model datasets
+├── 03_train_models.py        # Train and compare models
+├── 04_backtest.py            # Evaluate strategy recommendations
+├── 05_app.py                 # Streamlit application
+├── f1sim/                    # Reusable simulation and plotting code
 ├── data/
-│   ├── raw/
-│   ├── circuits.json
-│   ├── laps.csv
-│   ├── model_laps.csv
-│   ├── pit_loss.csv
-│   └── races.csv
-├── presentation/
-│   ├── detailed analysis 
+│   ├── raw/                  # Raw race data by season and round
+│   ├── laps.csv              # Processed lap data
+│   ├── model_laps.csv        # Model-ready lap data
+│   ├── pit_loss.csv          # Pit-stop time loss by circuit
+│   ├── races.csv             # Race metadata
+│   └── circuits.json         # Optional circuit outlines
 ├── reports/
-├── race_view.html
+│   ├── 03_models/            # Model evaluation tables and figures
+│   └── 04_backtest/          # Backtest tables and figures
+├── presentation/             # Project report
+├── race_view.html            # Animated race view
 ├── requirements.txt
-├── run_app.bat
-├── README.md
-├── AGENTS.md
-└── models/
+└── run_app.bat               # Windows app launcher
 ```
+
+Training creates model files under `models/`. Those generated model files are excluded from Git; run the pipeline locally to create them.
 
 ## Requirements
 
 - Python 3.10 or newer
 - pip
-- Access to the internet for FastF1 data download
-- A working virtual environment is recommended
+- Internet access when downloading or refreshing data with FastF1
 
-## Local setup
+## Install
 
-### 1) Clone the repository
-
-```bash
-git clone <repository-url>
-cd Machine-Learning-based-F1-Performance-Simulator
-```
-
-### 2) Create and activate a virtual environment
-
-On Linux/macOS:
+Clone this repository and enter its folder:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/AmarnathKarthik286/PacePredict.git
+cd PacePredict
 ```
 
-On Windows:
+Create and activate a virtual environment.
+
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-### 3) Install dependencies
+**macOS/Linux:**
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate
 ```
 
-## Pipeline run order
+Install dependencies:
 
-Run the scripts in this order from the project root:
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Run the data and model pipeline
+
+Run these commands from the project root, in order, when you want to rebuild the data, train the model, and generate backtest results:
 
 ```bash
 python 01_download_data.py
@@ -100,94 +87,42 @@ python 03_train_models.py
 python 04_backtest.py
 ```
 
-### What each stage does
-
-- `01_download_data.py` downloads raw lap and race data from FastF1 and stores it in `data/raw/`.
-- `02_build_dataset.py` cleans the data, computes baseline pace, creates model features, and writes the processed data files in `data/`.
-- `03_train_models.py` trains the candidate models, evaluates them, and saves the final model to `models/`.
-- `04_backtest.py` evaluates the strategy search against the 2025 test season and writes outputs to `reports/04_backtest/`.
-
-## Optional: download circuit outlines
-
-The app can display a more realistic track layout if the circuit outlines are available. This is optional.
-
-```bash
-python f1sim/fetch_circuits.py
-```
-
-This writes a circuit map file to `data/circuits.json`. If the file is missing, the app falls back to a generic loop-shaped track.
+The repository includes prepared data and reports. The download step can take time; run it when you need to refresh or rebuild the raw data.
 
 ## Run the app
 
-Start the Streamlit app from the project root:
+After training the model, start the Streamlit app:
 
 ```bash
 streamlit run 05_app.py
 ```
 
-On Windows, you can also use:
+On Windows, you can use the launcher instead:
 
 ```bat
 run_app.bat
 ```
 
-## Important project notes
-
-- The data split is temporal, not random. Training, validation, and test seasons are separated by year.
-- The model expects dry-weather race laps; the pipeline cleans out wet or incomplete race segments.
-- The reusable implementation code is kept under the `f1sim/` package so the workflow stays modular and import-safe.
-- The numbered scripts at the project root are the main execution entry points.
-
-## File responsibility summary
-
-- `01_download_data.py`: race data acquisition
-- `02_build_dataset.py`: preprocessing and feature creation
-- `03_train_models.py`: model comparison and model persistence
-- `04_backtest.py`: strategy evaluation and summary output
-- `05_app.py`: interactive visual exploration
-- `f1sim/strategy.py`: strategy search and lap-time simulation logic
-- `f1sim/race_animation.py`: race timeline and animation payload generation
-- `f1sim/common.py`: shared paths and global configuration
-- `f1sim/plot_style.py`: shared plotting style
-- `f1sim/fetch_circuits.py`: optional real circuit geometry download
-
-## Troubleshooting
-
-### Import errors
-
-If you see module import errors after pulling the project, make sure you are running commands from the repository root and that the package directory `f1sim` is present.
-
-### Missing data files
-
-If the app or pipeline complains about missing CSV files, run the earlier steps in order:
+To optionally download circuit outlines used by the track visualization, run:
 
 ```bash
-python 01_download_data.py
-python 02_build_dataset.py
-python 03_train_models.py
+python f1sim/fetch_circuits.py
 ```
 
-### App not starting
+If outlines are unavailable, the app uses a generic track shape.
 
-Verify dependencies are installed:
+## Method and limitations
 
-```bash
-pip install -r requirements.txt
-```
+- The data split is by season rather than random rows, reducing leakage between laps from the same race.
+- The model is built for dry-weather laps; wet or incomplete segments are excluded from the pipeline.
+- Safety-car effects, weather changes, traffic, and track position are not fully modeled.
+- Strategy comparisons are predictions and should be interpreted with the model's validation error in mind.
+- There is no automated test suite in this repository yet.
 
-Then run:
+## Data and group-project attribution
 
-```bash
-streamlit run 05_app.py
-```
+Lap data is collected through [FastF1](https://docs.fastf1.dev/). This is a collaborative group project. The original group repository and its history are available at [ssk1504/Machine-Learning-based-F1-Performance-Simulator](https://github.com/ssk1504/Machine-Learning-based-F1-Performance-Simulator).
 
-## Contributing and usage
+## License
 
-This project is structured for experimentation and extension. If you add new modules, keep them inside the `f1sim/` package if they are shared across scripts. Keep the numbered scripts as the execution layer for the project pipeline.
-
-For a clean professional layout, the repository separates:
-
-- execution scripts at the root
-- reusable logic in `f1sim/`
-- generated data and reports under `data/` and `reports/`
-- presentation materials under `presentation/`
+No license is currently included. Please agree on licensing with the other project contributors before adding one or reusing the project under different terms.
