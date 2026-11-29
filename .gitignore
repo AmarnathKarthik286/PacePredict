@@ -1,0 +1,12 @@
+
+# Large trained models
+/models/*.pkl
+
+# Local model artifacts
+*.pkl
+# Large datasets
+
+# Python bytecode and local virtual environments
+__pycache__/
+*.py[cod]
+.venv/
